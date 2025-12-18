@@ -1,0 +1,12 @@
+# Generated Artifacts
+Google Search/
+Summary_Report*.xlsx
+*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+
+# System
+Thumbs.db
+Desktop.ini
