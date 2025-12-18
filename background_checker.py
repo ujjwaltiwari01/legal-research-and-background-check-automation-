@@ -41,12 +41,15 @@ def perform_search_and_save(page, query, output_path):
     try:
         print(f"    🔍 Searching for: {query}")
         # Navigate to Google
+        # gl=us: Geolocation US (Global standard)
+        # hl=en: Language English
+        # pws=0: Disable personalized search (Unbiased)
         try:
-             page.goto("https://www.google.com")
+             page.goto("https://www.google.com/?gl=us&hl=en&pws=0")
         except Exception as nav_err:
              print(f"    ⚠️  Navigation error: {nav_err}. Retrying in 5 seconds...")
              time.sleep(5)
-             page.goto("https://www.google.com")
+             page.goto("https://www.google.com/?gl=us&hl=en&pws=0")
 
         # Check for CAPTCHA
         if "unusual traffic" in page.content() or page.locator('#captcha-form').count() > 0:
