@@ -9,7 +9,7 @@ import winsound  # For audio alarm
 
 # Configuration
 CSV_FILE_PATH = r"d:\ai agent code\work automation for vakil\Untitled spreadsheet - Sheet1 (1).csv"
-OUTPUT_BASE_DIR = r"d:\ai agent code\work automation for vakil\Google Search"
+OUTPUT_BASE_DIR = r"d:\ai agent code\work automation for vakil\Bing Search"
 KEYWORDS = [
     "Fraud", 
     "Money laundering", 
@@ -37,77 +37,109 @@ def play_alarm():
         pass # Ignore if sound fails
 
 def perform_search_and_save(page, query, output_path):
-    """Searches Google and saves the result as PDF."""
+    """Searches Bing and saves the result as PDF."""
     try:
         print(f"    🔍 Searching for: {query}")
-        # Navigate to Google
-        # gl=us: Geolocation US (Global standard)
-        # hl=en: Language English
-        # pws=0: Disable personalized search (Unbiased)
+        # Navigate to Bing
+        # cc=US: Country Code US (Global standard)
+        # setlang=en-US: Interface Language English
         try:
-             page.goto("https://www.google.com/?gl=us&hl=en&pws=0")
+             page.goto("https://www.bing.com/?cc=US&setlang=en-US")
         except Exception as nav_err:
              print(f"    ⚠️  Navigation error: {nav_err}. Retrying in 5 seconds...")
              time.sleep(5)
-             page.goto("https://www.google.com/?gl=us&hl=en&pws=0")
+             page.goto("https://www.bing.com/?cc=US&setlang=en-US")
 
-        # Check for CAPTCHA
-        if "unusual traffic" in page.content() or page.locator('#captcha-form').count() > 0:
-            print("\n    🛑 !!! CAPTCHA DETECTED !!!")
-            print("    👉 Please solve the CAPTCHA in the browser window manually.")
-            print("    🔊 Playing Alarm...")
+        # Check for CAPTCHA checking - Bing is less aggressive but can still block
+        # We look for common block indicators
+        if "challenge" in page.url or "search?q=" not in page.url and "bing.com" not in page.url:
+            # Simple heuristic
+             pass
+
+        # 1. Fill Search Box
+        # Bing usually uses name="q" or id="sb_form_q"
+        try:
+            page.wait_for_selector('[name="q"], #sb_form_q', timeout=10000)
+            page.fill('[name="q"], #sb_form_q', query)
+        except:
+             print("    🛑 Input field not found. You might be blocked.")
+             print("    👉 Please solve the CAPTCHA in the browser window.")
+             play_alarm()
+             print("    ⏳ Waiting for you to solve it...")
+             page.wait_for_selector('[name="q"], #sb_form_q', timeout=0)
+             page.fill('[name="q"], #sb_form_q', query)
+
+        # 2. Submit Search
+        page.keyboard.press("Enter")
+        
+        # 3. Wait for Results and VALIDATE them
+        # We must see #b_results (actual Search Results). 
+        # If we see "One last step", "Challenge", or stay on Homepage, we must STOP.
+        try:
+             # Wait for results
+             page.wait_for_selector('#b_results', timeout=8000)
+        except:
+             # If results didn't appear, check WHY.
+             content = page.content()
+             
+             # CASE A: Blocked / Challenge / One Last Step
+             if "One last step" in content or "Please solve the challenge" in content or "challenge" in page.url:
+                 print("\n    🛑 'One Last Step' / CAPTCHA Detected!")
+                 print("    👉 Please solve the puzzle in the browser.")
+                 play_alarm()
+                 print("    ⏳ Waiting for you to clear it (checking every 5s)...")
+                 
+                 # Loop until results appear
+                 while True:
+                     try:
+                         if page.locator('#b_results').count() > 0:
+                             print("    ✅ Challenge cleared! Results found.")
+                             break
+                         time.sleep(5)
+                     except:
+                         pass
+                         
+             # CASE B: Still on Homepage (Search failed?)
+             elif "search?q=" not in page.url and "bing.com" in page.url:
+                  print("    ⚠️  Search didn't submit? Retrying press Enter...")
+                  page.keyboard.press("Enter")
+                  time.sleep(5)
+                  
+             # CASE C: Just slow?
+             else:
+                 pass
+
+        # Check for specific Bing Verification Soft-Block AGAIN (Just in case)
+        # "Enhance your search experience with a quick verification"
+        content = page.content()
+        if "Enhance your search experience with a quick verification" in content:
+            print("\n    🛑 Bing Verification/Upsell Prompt Detected!")
+            print("    👉 Please click 'Verify' or close the popup in the browser.")
             play_alarm()
-            print("    ⏳ Waiting for you to solve it...")
-            # Wait indefinitely for the search input to appear (indicating CAPTCHA is solved)
-            page.wait_for_selector('textarea[name="q"], input[name="q"]', timeout=0) 
-            print("    ✅ CAPTCHA solved. Resuming...\n")
+            print("    ⏳ Waiting for you to clear it...")
+            try:
+                page.wait_for_selector('#b_results', timeout=300000) 
+            except:
+                pass
 
-        # Interact with the search bar
-        # Google's search input name is typically "q" or label "Search"
-        # Using a broad selector to be safe, or specific name="q"
-        try:
-            page.wait_for_selector('textarea[name="q"], input[name="q"]', timeout=5000)
-            page.fill('textarea[name="q"], input[name="q"]', query)
-        except:
-             # Double check for captcha if selector failed
-             if "unusual traffic" in page.content() or page.locator('#captcha-form').count() > 0:
-                print("\n    🛑 !!! CAPTCHA DETECTED !!!")
-                print("    👉 Please solve the CAPTCHA in the browser window manually.")
-                print("    🔊 Playing Alarm...")
-                play_alarm()
-                print("    ⏳ Waiting for you to solve it...")
-                page.wait_for_selector('textarea[name="q"], input[name="q"]', timeout=0)
-                page.fill('textarea[name="q"], input[name="q"]', query)
-             else:
-                 raise
+        # FINAL CHECK: Do we actually have results?
+        if page.locator('#b_results').count() == 0:
+            print("    ❌ Results NOT found. Skipping PDF save to avoid garbage file.")
+            return # Exit function, do not save bad PDF
 
+        # 4. Human-like Delay
+        # Increased to 4-8 seconds to reduce Bing Verification prompts
+        time.sleep(random.uniform(4, 8))
         
-        # Random delay before pressing Enter
-        time.sleep(random.uniform(1.0, 3.0))
-        
-        page.press('textarea[name="q"], input[name="q"]', "Enter")
-        
-        # Wait for results to load (presence of search results id "search" or specific container)
-        # Also check for CAPTCHA again after search
-        try:
-            page.wait_for_selector("#search", timeout=10000)
-        except:
-             # Check if it's a captcha again
-             if "unusual traffic" in page.content() or page.locator('#captcha-form').count() > 0:
-                print("\n    🛑 !!! CAPTCHA DETECTED !!!")
-                print("    👉 Please solve the CAPTCHA in the browser window manually.")
-                print("    🔊 Playing Alarm...")
-                play_alarm()
-                print("    ⏳ Waiting for you to solve it...")
-                page.wait_for_selector("#search", timeout=0)
-             else:
-                raise # Re-raise if it's just a timeout not due to CAPTCHA
-
-        # Slight delay to ensure full rendering
-        time.sleep(random.uniform(2.0, 5.0)) 
-        
-        # Save as PDF
-        page.pdf(path=output_path, format="A4")
+        # 5. Save as PDF with Header/Footer (Date/Time)
+        # display_header_footer=True ensures the Date/Time is printed at the top
+        page.pdf(
+            path=output_path, 
+            format="A4",
+            print_background=True,
+            display_header_footer=True,
+            margin={"top": "1cm", "bottom": "1cm", "left": "1cm", "right": "1cm"}
+        )
         print(f"    📄 Saved PDF: {os.path.basename(output_path)}")
         
     except Exception as e:
@@ -116,7 +148,7 @@ def perform_search_and_save(page, query, output_path):
 def main():
     print("\n" + "="*60)
     print("      ROBOT AGENT INITIALIZING... 🤖")
-    print("      Version 1.0")
+    print("      Version 1.1 (Bing Edition)")
     print("="*60 + "\n")
     
     # 1. Read and Process CSV
@@ -153,9 +185,19 @@ def main():
     
     with sync_playwright() as p:
         # Launch Microsoft Edge
-        try:
+        def launch_browser():
             print("🚀 Launching Microsoft Edge Browser...")
-            browser = p.chromium.launch(channel="msedge", headless=False) 
+            # STEALTH MODE: Add arguments to hide automation traces
+            # This helps allow you to solve CAPTCHAs without errors
+            return p.chromium.launch(
+                channel="msedge", 
+                headless=False,
+                args=["--disable-blink-features=AutomationControlled", "--start-maximized"],
+                ignore_default_args=["--enable-automation"]
+            )
+
+        try:
+            browser = launch_browser()
             context = browser.new_context()
             page = context.new_page()
         except Exception as e:
@@ -167,6 +209,27 @@ def main():
         print(f"🏁 Starting processing of {total_rows} entries.\n")
 
         for index, row in df.iterrows():
+            # SELF-HEALING: Check if browser is alive
+            try:
+                if page.is_closed():
+                    print("\n    ⚠️  Browser was closed! Relaunching robot...")
+                    try:
+                        # Try to just open a new page (if browser is active)
+                        page = context.new_page()
+                    except:
+                        # Full restart if browser is dead
+                        print("    ♻️  Restarting full browser session...")
+                        try:
+                            browser = launch_browser()
+                            context = browser.new_context()
+                            page = context.new_page()
+                        except Exception as launch_err:
+                            print(f"    ❌ Critical Restart Error: {launch_err}")
+                            break # Give up if we can't restart
+            except Exception:
+                 # Safety net matches above
+                 pass
+
             # Progress Indicator
             progress = f"[{index + 1}/{total_rows}]"
             
@@ -193,7 +256,7 @@ def main():
             if not safe_director_folder:
                  safe_director_folder = "Unknown_Director"
                 
-            # Structure: Google Search/{Client}/{Director}/{Date}/
+            # Structure: Bing Search/{Client}/{Director}/{Date}/
             client_dir = os.path.join(OUTPUT_BASE_DIR, safe_client_name, safe_director_folder, current_date)
             os.makedirs(client_dir, exist_ok=True)
             
@@ -233,20 +296,36 @@ def main():
                 # Construct Query
                 terms = []
                 if director_name:
-                    terms.append(f'"{director_name}"')
+                    terms.append(director_name)
                 if company_name:
-                    terms.append(f'"{company_name}"')
+                    terms.append(company_name)
                 terms.append(keyword)
                 
                 query = " ".join(terms)
-                perform_search_and_save(page, query, output_pdf_path)
                 
+                # Retry logic for the specific search action
+                # If "page closed" happens during search, the outer loop will catch it next time
+                # But we want to retry THIS search immediately if recovered
+                try:
+                    perform_search_and_save(page, query, output_pdf_path)
+                except Exception as inner_e:
+                     # Check if it was a closure error
+                     if "closed" in str(inner_e).lower() or "target" in str(inner_e).lower():
+                         print("    ⚠️  Browser disconnect during search. Will retry next cycle.")
+                         # We don't increment stats_errors here because the next loop will "heal" and retry?
+                         # Actually, we need to handle the fact that this specific keyword search failed.
+                         stats_errors += 1
+                         status = "Failed (Browser Closed)"
+                     else:
+                         stats_errors += 1
+                         status = "Failed"
+
+
                 if os.path.exists(output_pdf_path):
                     stats_pdfs_created += 1
                     status = "Success"
                 else:
-                    stats_errors += 1
-                    status = "Failed"
+                    if "status" not in locals(): status = "Failed" # Fallback
                 
                 # Add to Summary Data
                 summary_data.append({
@@ -259,7 +338,10 @@ def main():
                     "PDF File": filename
                 })
 
-        browser.close()
+        try:
+            browser.close()
+        except:
+            pass
     
     # Generate Summary Report
     if summary_data:

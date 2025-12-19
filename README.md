@@ -1,6 +1,6 @@
 # 🕵️‍♂️ Automated Background Check Agent - User Guide
 
-Welcome! This tool is designed to automate your manual work of searching Google for background checks. It behaves like a smart robot assistant that types, searches, and files documents for you.
+Welcome! This tool is designed to automate your manual work of searching Bing for background checks. It behaves like a smart robot assistant that types, searches, and files documents for you.
 
 ---
 
@@ -14,7 +14,7 @@ Welcome! This tool is designed to automate your manual work of searching Google 
 
 ---
 
-## �️ 2. One-Time Setup
+## 🛠️ 2. One-Time Setup
 *You only need to do this the very first time you use this on a new computer.*
 
 **Step A: Install Python**
@@ -39,13 +39,13 @@ Just run the tool again. It acts smart:
 - It only searches for the *remaining* people.
 
 ### 🔊 Alarm System
-The robot knows when Google tries to stop it.
-- If a CAPTCHA ("I'm not a robot") appears, the robot **stops**.
+The robot knows when Bing tries to stop it.
+- If a CAPTCHA appears, the robot **stops**.
 - It **Beeps 3 times** loudly to call you. 🔊
-- You just need to click the checkbox in the browser, and the robot will auto-detect it and resume.
+- You just need to solve it in the browser, and the robot will auto-detect it and resume.
 
 ### ☕ Smart Coffee Breaks
-To prevent Google from blocking you, the robot takes a **30-second break** every 50 searches.
+To prevent Bing from blocking you, the robot takes a **30-second break** every 50 searches.
 It will tell you: *"Taking a smart coffee break..."*. This is normal!
 
 ### 📊 Excel Summary Report
@@ -61,12 +61,12 @@ It lists:
 ## 📂 4. Output Structure
 The tool creates a super-organized filing system for you:
 
-**Folder Name:** `Google Search`
+**Folder Name:** `Bing Search`
 Inside, it organizes by **Client** -> **Director** -> **Date**.
 
 **Example:**
 ```text
-Google Search/
+Bing Search/
  └── #651 Laurent/              (Client Name)
       └── ANTON EMMANUEL/       (Director Name)
            └── 2025-12-19/      (Date of Search)
@@ -85,7 +85,7 @@ A: This usually means Python is not installed correctly. Try re-installing Pytho
 **Q: It says "PermissionError" or "Cannot read CSV".**
 A: You probably have the CSV file open in Excel. **Save and Close** the Excel file, then try again.
 
-**Q: Google is asking for CAPTCHAs constantly (Blocking me).**
+**Q: Bing is asking for CAPTCHAs constantly (Blocking me).**
 A: This happens if you do too many searches too fast.
 **Solution:**
 1.  **Switch Internet**: Connect to a Mobile Hotspot (phone internet). This gives you a new digital ID and usually fixes it instantly.
@@ -97,4 +97,4 @@ A: **Better not.** You can engage in other work and put other windows *on top* o
 
 ---
 
-**Developed for Vakil Automation | Version 1.0 (Final Release)**
+**Developed for Vakil Automation | Version 1.1 (Bing Edition)**

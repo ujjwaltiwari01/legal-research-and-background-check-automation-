@@ -8,7 +8,7 @@ echo  **************************************************************************
 echo  *                                                                               *
 echo  *                   AUTOMATED BACKGROUND CHECK AGENT                            *
 echo  *               Powered by AI ^& Python ^| Created for Vakil                     *
-echo  *                     Version 1.0 (Final Release)                               *
+echo  *                     Version 1.1 (Bing Edition)                                *
 echo  *                                                                               *
 echo  *********************************************************************************
 echo.
@@ -16,10 +16,10 @@ echo.
 echo  [INFO] This tool will:
 echo  1. Read names from your CSV file.
 echo  2. Open Microsoft Edge automatically.
-echo  3. Search Google and save results as PDFs.
+echo  3. Search Bing (US/Global) and save results as PDFs.
 echo.
 echo  [IMPORTANT]
-echo  - If you see a CAPTCHA ("I'm not a robot"), please solve it manually.
+echo  - If you see a CAPTCHA, please solve it manually.
 echo  - Do NOT close the browser window while it's running.
 echo.
 echo  Ready to start? 
@@ -36,7 +36,7 @@ echo      WORK COMPLETE!
 echo  =================================================================================
 echo.
 echo  [SUCCESS] All searches are finished.
-echo  [WHERE]   Check the 'Google Search' folder for your new PDFs.
+echo  [WHERE]   Check the 'Bing Search' folder for your new PDFs.
 echo.
 echo  Press any key to close this window.
 pause >nul
